@@ -1,4 +1,4 @@
-# PEO_NN v3.2 — DoE-informed surrogate + inverse design + active learning (small-data)
+# PEO_NN — DoE-informed surrogate + inverse design + active learning (small-data)
 
 PEO_NN is a workflow for **small-data process modeling** (often **5–50 experiments**) that merges:
 
