@@ -1,0 +1,21 @@
+name: peo_nn
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pytorch
+  - cpuonly
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - statsmodels
+  - pyyaml
+  - pip:
+      - typer
+      - rich
+      # Optional extras:
+      # - optuna
+      # - matplotlib

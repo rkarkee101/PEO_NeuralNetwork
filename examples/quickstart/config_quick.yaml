@@ -1,0 +1,65 @@
+acq:
+  diversity_min_dist: 0.12
+  kappa: 1.0
+  novelty_k: 5
+  pool_size: 2000
+  random_state: 0
+  weight_info_gain: 0.2
+  weight_novelty: 0.2
+  weight_obj: 1.0
+  weight_uncertainty: 0.4
+doe:
+  alpha_ridge: 1e-6
+  include_intercept: true
+  max_interactions: 6
+  max_quadratics: 4
+ensemble:
+  member_seed_offset: 17
+  n_members: 2
+inv:
+  lr: 0.05
+  max_cat_combos: null
+  n_restarts: 24
+  steps: 250
+  uncertainty_weight: 0.08
+model:
+  activation: relu
+  dropout: 0.05
+  hidden_sizes:
+  - 128
+  - 128
+  lambda_grad: 0.05
+  lambda_mono: 0.02
+  lambda_prior: 0.01
+  likelihood: student_t
+  mono_confidence_power: 1.0
+  orthonormalize_trend: true
+  sigma_floor: 0.001
+  student_t_df: 4.0
+  trend_update: bayes
+  variance_param: softplus
+targets:
+- direction: max
+  name: thickness_nm
+  weight: 1.0
+- direction: min
+  name: resistance_ohm
+  weight: 1.0
+train:
+  batch_size: 32
+  device: cpu
+  early_stop_patience: 35
+  epochs: 30
+  lr: 0.002
+  overfit_gap_tol: 0.3
+  overfit_penalty: 3.0
+  seed: 0
+  val_split: 0.2
+  weight_decay: 0.0005
+tune:
+  cv_folds: 3
+  df_max: 60.0
+  df_min: 2.2
+  enabled: false
+  n_trials: 15
+  tune_student_t_df: true

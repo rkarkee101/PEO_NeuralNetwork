@@ -1,0 +1,4 @@
+include README.md
+recursive-include examples *.csv *.yaml *.py
+recursive-include paper *.tex *.bib *.md
+recursive-include .github/workflows *.yml

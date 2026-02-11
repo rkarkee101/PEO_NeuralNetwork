@@ -1,0 +1,153 @@
+# Synthetic PVD / sputter example (v3 config)
+#
+# Targets:
+# - maximize thickness_nm
+# - minimize resistivity_uohm_cm
+# - minimize stress_abs_MPa
+
+targets:
+  - name: thickness_nm
+    direction: max
+    weight: 1.0
+  - name: resistivity_uohm_cm
+    direction: min
+    weight: 1.0
+  - name: stress_abs_MPa
+    direction: min
+    weight: 0.8
+
+data:
+  categoricals: [material]
+
+# DoE trend library complexity controls
+
+doe:
+  max_interactions: 10
+  max_quadratics: 8
+  include_intercept: true
+  alpha_ridge: 1e-6
+
+# v3: support-aware extrapolation behavior
+support:
+  enabled: true
+  method: hybrid          # knn | leverage | hybrid
+  knn_k: 1
+  tau_scale: 1.0
+  gate_kind: exp          # exp | rational
+  gate_power: 2.0
+  extra_var_gamma: 0.25   # adds variance ~ gamma * d_scaled^2
+  in_support_thresh: 1.0
+  edge_support_thresh: 2.0
+  cat_unseen_penalty: 2.0
+
+model:
+  hidden_sizes: [128, 128]
+  dropout: 0.05
+  activation: relu
+  likelihood: student_t
+  student_t_df: 4.0
+  variance_param: softplus
+  sigma_floor: 0.001
+  trend_update: bayes
+  orthonormalize_trend: true
+
+  # regularization
+  lambda_prior: 0.02
+  lambda_grad: 0.06
+  lambda_mono: 0.02
+  mono_confidence_power: 1.0
+
+  # v3.1 publishable-method candidates (enable by default in this example)
+  lambda_alias: 0.02
+  resid_prior_enabled: true
+  lambda_resid_prior: 0.01
+  resid_prior_gamma_a: 2.0
+  resid_prior_gamma_b: 1.0
+  resid_prior_doe_power: 1.0
+  multitask_pretrain_enabled: true
+  multitask_pretrain_epochs: 160
+  multitask_pretrain_lr: 0.002
+  multitask_pretrain_weight_decay: 0.0005
+
+train:
+  batch_size: 32
+  epochs: 450
+  lr: 0.002
+  weight_decay: 0.0005
+  early_stop_patience: 45
+  val_split: 0.2
+  seed: 2
+  device: cpu
+
+ensemble:
+  n_members: 6
+  member_seed_offset: 17
+
+# v3.1: support-aware conformal prediction intervals (publication default)
+calibration:
+  enabled: true
+  interval: 0.95
+  method: cv          # cv (rigorous) | holdout (faster)
+  cv_folds: 3
+  calib_split: 0.2
+  support_bin_edges: [1.0, 2.0, 4.0, 1e9]
+  min_bin_n: 5
+  monotone: true
+
+# v3.1: drift monitoring (uses monitor_* rows emitted by `peo_nn suggest`)
+drift:
+  enabled: true
+  monitor_col: candidate_type
+  monitor_values: [monitor_repeat, monitor_perturb]
+  shewhart_z: 3.0
+  ewma_lambda: 0.25
+  ewma_limit: 2.5
+  max_history: 200
+
+# Optional hyperparameter tuning (requires: pip install -e "... [tune]")
+
+tune:
+  enabled: true
+  n_trials: 20
+  cv_folds: 3
+  tune_student_t_df: true
+  df_min: 2.2
+  df_max: 60.0
+
+# Active learning proposal settings
+
+acq:
+  pool_size: 6000
+  kappa: 1.2
+  novelty_k: 6
+  diversity_min_dist: 0.12
+  weight_obj: 1.0
+  weight_uncertainty: 0.45
+  weight_novelty: 0.2
+  weight_info_gain: 0.2
+  random_state: 0
+
+  # v3: monitoring sentinel repeats for drift detection
+  monitor_frac: 0.25
+  monitor_perturb_std: 0.05
+
+inv:
+  lr: 0.05
+  steps: 250
+  n_restarts: 20
+  uncertainty_weight: 0.08
+  max_cat_combos: null
+
+  # v3 readability
+  cluster_solutions: true
+  n_clusters: 6
+  tol_rel: 0.05
+  tol_abs: 0.0
+
+update:
+  enabled: true
+  mode: auto
+  micro_max_new_points: 3
+  quarantine_z: 6.0
+  max_old_nll_increase_frac: 0.05
+  min_new_nll_improve: 0.0

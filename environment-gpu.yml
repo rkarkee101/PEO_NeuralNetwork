@@ -1,0 +1,24 @@
+name: peo_nn
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pytorch
+  # Pick a pytorch-cuda version compatible with your driver.
+  # Example shown here:
+  - pytorch-cuda=12.1
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - statsmodels
+  - pyyaml
+  - pip:
+      - typer
+      - rich
+      # Optional extras:
+      # - optuna
+      # - matplotlib

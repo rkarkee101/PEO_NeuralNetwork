@@ -1,0 +1,130 @@
+# Synthetic plasma etch example.
+#
+# Targets are multiobjective:
+# - maximize etch_rate_nm_min
+# - maximize selectivity
+# - minimize roughness_nm
+# - maximize uniformity_pct
+
+targets:
+  - name: etch_rate_nm_min
+    direction: max
+    weight: 1.0
+  - name: selectivity
+    direction: max
+    weight: 1.0
+  - name: roughness_nm
+    direction: min
+    weight: 0.7
+  - name: uniformity_pct
+    direction: max
+    weight: 0.6
+
+doe:
+  max_interactions: 8
+  max_quadratics: 6
+  include_intercept: true
+  alpha_ridge: 1e-6
+
+# v3: support-aware extrapolation behavior
+support:
+  enabled: true
+  method: hybrid          # knn | leverage | hybrid
+  knn_k: 1
+  tau_scale: 1.0
+  gate_kind: exp          # exp | rational
+  gate_power: 2.0
+  extra_var_gamma: 0.25   # adds variance ~ gamma * d_scaled^2
+  in_support_thresh: 1.0
+  edge_support_thresh: 2.0
+  cat_unseen_penalty: 2.0
+
+model:
+  hidden_sizes: [128, 128]
+  dropout: 0.05
+  activation: relu
+  likelihood: student_t
+  student_t_df: 4.0
+  variance_param: softplus
+  sigma_floor: 0.001
+  trend_update: bayes
+  orthonormalize_trend: true
+  lambda_prior: 0.02
+  lambda_grad: 0.08
+  lambda_mono: 0.03
+  mono_confidence_power: 1.0
+
+  # v3.1 publishable-method candidates (enable by default in this example)
+  lambda_alias: 0.02
+  resid_prior_enabled: true
+  lambda_resid_prior: 0.01
+  resid_prior_gamma_a: 2.0
+  resid_prior_gamma_b: 1.0
+  resid_prior_doe_power: 1.0
+  multitask_pretrain_enabled: true
+  multitask_pretrain_epochs: 160
+  multitask_pretrain_lr: 0.002
+  multitask_pretrain_weight_decay: 0.0005
+
+train:
+  batch_size: 32
+  epochs: 350
+  lr: 0.002
+  weight_decay: 0.0005
+  early_stop_patience: 40
+  val_split: 0.2
+  seed: 0
+  device: cpu
+  overfit_gap_tol: 0.30
+  overfit_penalty: 3.0
+
+ensemble:
+  n_members: 5
+  member_seed_offset: 17
+
+# v3.1: support-aware conformal prediction intervals (publication default)
+calibration:
+  enabled: true
+  interval: 0.95
+  method: cv          # cv (rigorous) | holdout (faster)
+  cv_folds: 3
+  calib_split: 0.2
+  support_bin_edges: [1.0, 2.0, 4.0, 1e9]
+  min_bin_n: 5
+  monotone: true
+
+# v3.1: drift monitoring (uses monitor_* rows emitted by `peo_nn suggest`)
+drift:
+  enabled: true
+  monitor_col: candidate_type
+  monitor_values: [monitor_repeat, monitor_perturb]
+  shewhart_z: 3.0
+  ewma_lambda: 0.25
+  ewma_limit: 2.5
+  max_history: 200
+
+tune:
+  enabled: true
+  n_trials: 18
+  cv_folds: 3
+  tune_student_t_df: true
+  df_min: 2.2
+  df_max: 60.0
+
+acq:
+  pool_size: 2500
+  kappa: 1.0
+  novelty_k: 6
+  diversity_min_dist: 0.12
+  weight_obj: 1.0
+  weight_uncertainty: 0.5
+  weight_novelty: 0.2
+  weight_info_gain: 0.2
+  random_state: 0
+
+inv:
+  lr: 0.05
+  steps: 300
+  n_restarts: 32
+  uncertainty_weight: 0.08
+  max_cat_combos: 12
